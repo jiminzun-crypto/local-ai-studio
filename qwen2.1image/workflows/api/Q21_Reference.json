@@ -1,0 +1,113 @@
+{
+  "1": {
+    "class_type": "Q21LocalModels",
+    "inputs": {
+      "acceleration": "CUDA",
+      "denoiser": "Qwen-Image-2.1-Turbo-AD-Q4_K.gguf",
+      "encoder": "Qwen-Image-2.1-Turbo-Uncensored-AD-Q4_K.gguf"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "Q21Prompt",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "prompt": "图一是场景，完整保留走廊的机位、门窗与光线。仅把图二中的红色油纸伞移到图一的走廊内，让伞斜靠在左侧最近的门边。保留伞面的红色、纸质纹理和伞骨，地上有自然投影。只出现一把伞，不要街道、桥或文字。",
+      "offload_encoder": true,
+      "refs": [
+        "13",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "10": {
+    "class_type": "Q21Turbo",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "latent": [
+        "13",
+        1
+      ],
+      "noise": [
+        "8",
+        0
+      ],
+      "kv_cache": "default"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "Q21/Reference/Q21"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "ref-corridor-closed-door.png"
+    }
+  },
+  "13": {
+    "class_type": "Q21References",
+    "inputs": {
+      "vae": [
+        "3",
+        0
+      ],
+      "image_1": [
+        "14",
+        0
+      ],
+      "main_side": 768,
+      "aux_side": 512,
+      "image_2": [
+        "15",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Q21_demo_umbrella.png"
+    }
+  }
+}

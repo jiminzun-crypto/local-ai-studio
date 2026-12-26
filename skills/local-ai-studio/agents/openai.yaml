@@ -1,0 +1,4 @@
+interface:
+  display_name: "本地 AI 影像工作室"
+  short_description: "在当前项目共同打磨创意，用本机 Qwen 和 H3 制作图片与视频"
+  default_prompt: "用 $local-ai-studio 和我完善影像创意，确认方向后在当前项目制作。"

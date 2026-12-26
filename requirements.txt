@@ -1,0 +1,5 @@
+# Windows studio tools only. The two inference servers use separate environments.
+numpy>=1.26
+scipy>=1.11
+Pillow>=10
+requests>=2.31

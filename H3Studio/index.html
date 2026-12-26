@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 试片室 · 仅限内部研究</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111314;color:#efeeea;font:14px/1.55 "Microsoft YaHei UI",sans-serif;--line:#36393a;--gold:#f6bc65;--dim:#a4a7a9}button,input,textarea,select{color:inherit;font:inherit}button,select{cursor:pointer}button,a{transition:background .16s,color .16s}button,input,textarea,select{border:1px solid #414447;border-radius:6px;background:#232628;padding:8px 11px;min-width:0}input,textarea,select{width:100%;color:#f5f4ee;background:#191c1d}textarea{resize:vertical;line-height:1.58;display:block}input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}button:hover{background:#373b3c}button:disabled{opacity:.48;cursor:wait}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}h1,h2,p{margin:0}h1{font-size:21px;font-weight:600;letter-spacing:.06em}h2{font-size:16px;font-weight:600}header,.bar,.line,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding:16px 3vw;gap:18px}header small{padding-left:18px;border-left:1px solid #484848}small,.muted,label,summary{color:var(--dim);font-size:13px}.brand{background:var(--gold);color:#171819;font:bold 19px Consolas;padding:5px 8px;border-radius:5px;letter-spacing:-1px}.right{margin-left:auto}.mono,.spec{font:13px/1.6 Consolas,monospace}#state{color:#99daba}main{max-width:1720px;margin:auto;display:grid;grid-template-columns:minmax(365px,36%) 1fr}aside{padding:24px 2vw 55px 3vw;border-right:1px solid var(--line)}section{padding:24px 3vw 50px 2.4vw;min-width:0}.bar{justify-content:space-between;margin-bottom:16px}.line>*{flex:1;min-width:0}label{display:block;margin-top:13px}label>*{display:block;margin-top:6px}details{border-block:1px solid var(--line);padding:12px 0;margin-top:17px}summary{cursor:pointer;color:#deded8}#run{font-weight:bold;background:var(--gold);color:#191710;border:none;padding:12px;width:100%;margin:16px 0 7px;font-size:15px}#run:hover{background:#ffd599}.links{gap:15px;margin:12px 0}.link{border:0;background:none;color:var(--gold);padding:0;font-size:13px}.link:hover{background:none;text-decoration:underline}.line .link{flex:none}.meta{font-size:12px;letter-spacing:.03em;color:var(--dim)}.viewer{position:relative;background:#050607;aspect-ratio:16/9;overflow:hidden;border-radius:8px;display:grid;place-items:center}.viewer video{width:100%;height:100%;position:absolute;object-fit:contain}.cap{position:absolute;top:12px;left:12px;background:#111a;color:#ffda9d;font-size:12px;padding:4px 10px;border-radius:4px;pointer-events:none}.info{margin:14px 0;font-size:13px;color:#c4c6c6;overflow-wrap:anywhere}.cuts{display:flex;gap:10px;overflow:auto;padding:2px 0 10px}.cut{border:1px solid #3b3e40;text-align:left;flex:0 0 164px;padding:5px;background:#191b1d}.cut.active{border-color:var(--gold)}.cut img,.cut .ph{background:#050607;object-fit:contain;width:100%;display:block;aspect-ratio:16/9;border-radius:3px}.cut .ph{display:grid;place-items:center}.cut div{padding:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.cut small{padding:0 4px;font:12px Consolas;color:var(--dim)}.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:17px}.pick{width:100%;min-width:0;overflow:hidden}.pick img{display:block;width:100%;object-fit:cover;background:#050607}.pick audio{width:100%}.pick input{font-size:12px;padding:4px}.pick button{display:block;margin:4px 0}.gold{color:var(--gold)}.note{font-size:12px;color:#999fa2;margin:6px 0}.notice{color:#ffc278;overflow-wrap:anywhere}.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo .cap{font-size:11px}#strip{display:flex;gap:8px;margin:14px 0}#strip img{width:calc((100% - 16px)/3);max-height:148px;object-fit:contain;background:#050607;border-radius:4px}.sticky{position:sticky;top:20px}.more{display:flex;flex-wrap:wrap;gap:12px;align-items:center}pre{white-space:pre-wrap;word-break:break-word;color:#dedcd9;max-height:50vh;overflow:auto}dialog{border:1px solid #505656;background:#191c1d;color:inherit;border-radius:12px;max-width:min(92%,740px);padding:25px}dialog::backdrop{background:#000a}#space{flex:1}.blank{color:#969fa0}.line .dice{flex:0 0 70px;margin-top:38px}.error{color:#ff9477}#uploads{display:grid;grid-template-columns:1fr 1fr;gap:10px}#uploads .single{grid-column:span 2}#uploads .single img{max-width:260px}#extra img{max-width:200px}.spec{color:#c2c5c6}.tabs{display:flex;gap:4px;margin:14px 0 0}.tabs button{flex:1;padding:8px 0;font-size:13px}.tabs .active{color:var(--gold);border-color:#967041;background:#342c20}button:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:880px){main{display:flex;flex-direction:column}aside,section{border:none;padding:20px}header{gap:10px}header small{display:none}.sticky{position:static}.duo{grid-template-columns:1fr}header .right{margin:0}.viewer{max-height:70vh}#state{width:100%}}
+</style>
+<header><span class="brand">H3</span><h1>试片室</h1><small>仅限内部研究　/　草稿待审核</small><span id="space"></span><span id="state" class="mono">检查 8189…</span><a href="http://127.0.0.1:8189/" target="_blank" rel="noopener">打开 ComfyUI ↗</a></header>
+<main><aside>
+<div class="bar"><h2>镜头设置</h2><button class="link" id="example">载入水滴示例</button></div>
+<input id="name" maxlength="44" aria-label="镜头名" placeholder="镜头名">
+<div id="modes" class="tabs"></div>
+<div class="line"><label>画幅<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option></select></label>
+<label>时长 · 24 fps<select id="frames"><option value="73">3.04 秒 · 73 帧</option><option value="107">4.46 秒 · 107 帧</option><option value="124">5.17 秒 · 124 帧</option></select></label></div>
+<p id="size" class="note"></p>
+<div id="uploads"></div>
+<div id="subjects"><label>参考图 1 · 保留什么<input id="subject"></label><label id="second">参考图 2 · 保留什么<input id="subject2"></label></div>
+<label>画面与动作<textarea id="shot" rows="6" placeholder="描述主体、环境和一个动作。建议使用英文，台词保留原语言。"></textarea></label>
+<label>环境声与音效<textarea id="sound" rows="2"></textarea></label>
+<label>配乐<input id="music" placeholder="None."></label>
+<details id="advanced"><summary>进阶　种子、采样、中间帧与声音引导</summary>
+<div class="line"><label>种子<input id="seed" type="number" min="0" max="4294967295"></label><button class="dice" id="dice">换一个</button></div>
+<label>采样方式<select id="engine"><option value="turbo">Turbo · 4 步</option><option value="base">关闭 Turbo · 20 步（慢速实验）</option></select></label>
+<p class="note">20 步会显著增加等待时间，效果尚未实测。</p>
+<div id="extra"></div>
+<p class="note">中间帧等比居中裁切。WAV 从第 0 帧开始引导，超长部分截断，无法保证保留原声。</p></details>
+<button id="run" disabled>生成待审核草稿</button><p class="notice" id="msg" role="status"></p>
+<div class="links"><button class="link" id="preview">检查提示词</button><button class="link" id="export">导出节点图 ↓</button></div>
+<p class="note">仅使用本机 8189。所有档位均为低清草稿，审核后再单独安排高清制作。</p>
+</aside>
+<section><div class="sticky">
+<div class="bar"><h2 id="title">监看</h2><span class="spec" id="spec"></span></div>
+<div id="screen"></div><div id="info" class="info"></div>
+<div class="more" id="actions"></div>
+<div id="strip"></div>
+<div class="bar rule"><h2>试片记录</h2><span class="muted" id="count"></span></div>
+<div id="cuts" class="cuts"></div>
+<div class="meta" id="help">点击试片切换监看。载入参数后可改动一个变量，再生成一版对比。</div>
+</div></section></main>
+<dialog id="dialog"><div class="bar"><h2>送入 H3 的提示词</h2><button onclick="this.closest('dialog').close()">关闭</button></div><pre id="final"></pre></dialog>
+<script>
+const $=id=>document.getElementById(id),labels={text:'文字',first:'首帧',last:'尾帧',pair:'首尾帧',ref:'参考图'},fields=['name','shot','music','sound','frames','seed','ratio','engine','subject','subject2'],slots={text:[],first:['first'],last:['last'],pair:['first','last'],ref:['ref1','ref2']},names={first:'首帧',last:'尾帧',mid:'中间帧（可选）',ref1:'参考图 1',ref2:'参考图 2（可选）',audio:'WAV 声音引导（可选）'}
+let mode='text',assets={},state,active,compare=null,stamp='',pending=false,uploads=0
+const post=async(path,body)=>{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const tell=t=>$('msg').textContent=t
+function btn(text,f,cl='link'){let b=document.createElement('button');b.textContent=text;b.onclick=f;b.className=cl;return b}
+function set(d){$('advanced').open=false;$('advanced').querySelector('summary').textContent='进阶　种子、采样、中间帧与声音引导';fields.forEach(k=>$(k).value=d[k]??'');assets={...d.assets};mode=d.mode;settings();tell('')}
+function values(){let d=Object.fromEntries(fields.map(k=>[k,$(k).value]));if(!d.seed)throw Error('请填写种子');return {...d,mode,assets,frames:+d.frames,seed:+d.seed}}
+function settings(){
+ $('advanced').querySelector('summary').textContent='进阶　'+[assets.mid?'已接中间帧':'',assets.audio?'已接 WAV':'',$('engine').value=='base'?'慢速 20 步':''].filter(Boolean).join(' · ') || '进阶'
+ if(!assets.mid&&!assets.audio&&$('engine').value!='base')$('advanced').querySelector('summary').textContent='进阶　种子、采样、中间帧与声音引导'
+
+ $('modes').replaceChildren(...Object.keys(labels).map(k=>btn(labels[k],()=>{mode=k;for(let t of ['first','last','ref1','ref2'])if(!slots[k].includes(t)) delete assets[t];settings()},mode==k?'active':'')))
+ $('subjects').hidden=mode!='ref';$('second').hidden=!assets.ref2
+ $('size').textContent=({'16:9':'512 × 288','9:16':'288 × 512','1:1':'384 × 384','3:4':'384 × 512','4:3':'512 × 384'})[$('ratio').value]+'　'+(mode=='ref'?'参考图保留原比例':mode=='text'?'低清草稿':'图片将按预览居中裁切')
+ for(let id of ['uploads','extra']){
+  let target=$(id);target.replaceChildren()
+  let keys=id=='uploads'?slots[mode]:['mid','audio']
+  for(const k of keys){
+   let l=document.createElement('label');l.className='pick'+(keys.length==1?' single':'');l.textContent=names[k]
+   let input=document.createElement('input');input.type='file';input.accept=k=='audio'?'.wav':'.jpg,.jpeg,.png,.webp';l.append(input);target.append(l)
+   input.onchange=async()=>{let file=input.files[0];if(!file)return
+    uploads++;lock()
+    try{if(file.size>18*1024*1024)throw Error('单个文件请控制在 18 MB 以内')
+     let data=await new Promise((yes,no)=>{let r=new FileReader();r.onload=()=>yes(r.result);r.onerror=no;r.readAsDataURL(file)})
+     let v=await post('upload',{data});if(slots[mode].includes(k)||['mid','audio'].includes(k))assets[k]=v.path;settings();tell('')
+    }catch(e){tell(e.message)}finally{uploads--;lock()}}
+   if(assets[k]){
+    let m=document.createElement(k=='audio'?'audio':'img');m.src='/'+assets[k]
+    if(k=='audio')m.controls=true;else{m.style.aspectRatio=$('ratio').value.replace(':','/');if(k.startsWith('ref'))m.style.objectFit='contain'}
+    l.append(m);let rm=btn('移除'+names[k],()=>{delete assets[k];settings()});let wrap=document.createElement('div');wrap.className='pick';l.replaceWith(wrap);wrap.append(l,rm)
+   }
+  }
+ }
+}
+$('ratio').onchange=settings;$('engine').onchange=settings;$('frames').onchange=()=>{tell('时长已改变，请核对镜头描述中的动作时间。')};$('dice').onclick=()=>$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]
+$('example').onclick=()=>set(state.example)
+function queueNotice(s){
+ if(!s)return '正在检查队列'
+ if(s.queue_error)return '请检查队列'
+ if(!s.queues?.[8189]||!s.queues?.[8190])return '请重启试片室以启用双队列检查'
+ if(!s.online)return '请先启动 H3'
+ const q=s.queues[8190]
+ if(q.running||q.pending)return 'Qwen 正忙，请稍候'
+ return s.busy?'H3 正忙，请稍候':''
+}
+function lock(){
+ const reason=pending?'正在提交…':uploads?'读取素材…':queueNotice(state)
+ $('run').disabled=Boolean(reason)
+ $('run').textContent=reason||'生成待审核草稿'
+}
+$('run').onclick=async()=>{
+ if(pending||uploads>0||queueNotice(state))return
+ pending=true;lock()
+ try{
+  const current=await(await fetch('/status')).json()
+  const reason=queueNotice(current)
+  if(reason)throw Error(reason)
+  let r=await post('run',values());active=r.key;compare=null;tell('已提交，试片完成后会自动显示。');await refresh()
+ }catch(e){tell(e.message)}finally{pending=false;lock()}
+}
+for(let k of ['preview','export'])$(k).onclick=async()=>{try{let plan=await post('plan',values());tell('');if(k=='preview'){$('final').textContent=plan.prompt;$('dialog').showModal()}else{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(plan.graph,null,2)],{type:'application/json'}));a.download='H3_'+mode+'_待审核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}catch(e){tell(e.message)}}
+const url=(r,f)=>'/media/'+r.key+'/'+f
+function paint(){
+ let items=state.items,r=items.find(x=>x.key==active)||items[0],s=items.find(x=>x.key==compare)
+ let next=[r?.key,s?.key,...items.map(i=>i.key+i.stage)].join('|');if(stamp==next)return;stamp=next;active=r?.key
+ $('screen').replaceChildren();$('actions').replaceChildren();$('strip').replaceChildren();$('info').textContent=''
+ $('count').textContent=items.length+' 条 · 仅限内部研究'
+ $('cuts').replaceChildren(...items.map(i=>{
+  let b=btn('',()=>{active=i.key;if(active==compare)compare=null;paint()},'cut'+(active==i.key?' active':''))
+  let thumb=document.createElement(i.qc?'img':'div')
+  if(i.qc)thumb.src=url(i,'poster.png');else{thumb.textContent=i.stage;thumb.className='ph'}
+  let label=document.createElement('div');label.textContent=i.d.name
+  let meta=document.createElement('small');meta.textContent=labels[i.d.mode]+' · '+i.stage+' · '+i.d.frames+'f'
+  b.append(thumb,label,meta);return b}))
+ if(!r){$('screen').innerHTML='<div class="viewer blank">生成第一条草稿后，在此监看</div>';return}
+ $('title').textContent=r.d.name;$('spec').textContent=r.qc?r.qc.width+' × '+r.qc.height+'　24 fps　'+(r.d.frames/24).toFixed(2)+' s':r.stage
+ let a=$('actions');a.append(btn('载入这版参数',()=>{set(r.d);tell('已载入 '+r.d.name)}))
+ let dl=document.createElement('a');dl.href=url(r,'workflow.json');dl.download=r.key+'_workflow.json';dl.textContent='节点图 ↓';a.append(dl)
+ let qr=document.createElement('a');qr.href=url(r,'record.json');qr.target='_blank';qr.textContent='技术记录 ↗';a.append(qr)
+ $('screen').className='';if(!r.qc){$('screen').innerHTML='<div class="viewer blank"></div>';$('screen').firstChild.textContent=r.stage;$('info').textContent=r.error||'任务保留在本机，请等当前步骤完成。';return}
+ $('screen').className=s?'duo':''
+ let players=[]
+ for(let x of s?[s,r]:[r]){
+  let box=document.createElement('div');box.className='viewer';let video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='auto';video.poster=url(x,'poster.png');video.src=url(x,'movie.mp4');video.muted=x==s
+  let cap=document.createElement('span');cap.className='cap';cap.textContent=s?x.d.name:'待审核　/　仅限内部研究';box.append(video,cap);players.push(video);$('screen').append(box)
+ }
+ $('info').textContent=labels[r.d.mode]+'　·　'+(r.d.engine=='turbo'?'Turbo 4 步':'原模型 20 步')+'　·　种子 '+r.d.seed+'　·　用时 '+r.elapsed+' 秒　·　音画完整解码通过'
+ if(s){
+  a.append(btn('同步重播',()=>players.forEach(v=>{v.currentTime=0;v.play()})),btn('结束对比',()=>{compare=null;paint()}))
+  $('info').textContent+='　｜　左侧静音　'+(s.qc.v_hash==r.qc.v_hash?'画面相同':'画面有差异')+'，'+(s.qc.a_hash==r.qc.a_hash?'声音相同':'声音有差异')
+ }else{
+  if(items.filter(i=>i.qc).length>1)a.append(btn('锁定此版对比',()=>{compare=r.key;active=items.find(x=>x.qc&&x.key!=compare).key;paint()}))
+  for(let k of ['first','poster','last']){let im=new Image();im.src=url(r,k+'.png');im.title={first:'首帧',poster:'四分之一处',last:'尾帧'}[k];$('strip').append(im)}
+ }
+}
+async function refresh(){
+ try{
+  const fresh=await(await fetch('/status')).json()
+  if(!state){
+   let pick=fresh.items.find(i=>i.qc)
+   if(fresh.items.length===4&&fresh.items.some(i=>i.key==='B'))pick=fresh.items.find(i=>i.key==='B')
+   active=pick?.key;set(pick?.d||fresh.example)
+  }
+  state=fresh
+  $('state').textContent=state.queue_error||queueNotice(state)||'●  8189　就绪　可用显存 '+state.free+' GB'
+  lock();paint()
+ }catch(e){$('state').textContent='操作台已离线，请重新启动';$('run').disabled=true}
+}
+refresh();setInterval(refresh,4500)
+</script></html>

@@ -1,0 +1,122 @@
+{
+  "1": {
+    "class_type": "Q21LocalModels",
+    "inputs": {
+      "acceleration": "CUDA",
+      "denoiser": "Qwen-Image-2.1-Turbo-AD-Q4_K.gguf",
+      "encoder": "Qwen-Image-2.1-Turbo-Uncensored-AD-Q4_K.gguf"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "Q21Prompt",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "prompt": "保持这条走廊的机位、墙面、门窗、景深和采光完全不变，只在画面近处的水磨石地面上放一把撑开的朱红色油纸伞，伞面朝上、木柄斜靠地面，地上有柔和的投影，真实摄影，空无一人。",
+      "offload_encoder": true,
+      "refs": [
+        "13",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "10": {
+    "class_type": "Q21Turbo",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "latent": [
+        "13",
+        1
+      ],
+      "noise": [
+        "8",
+        0
+      ],
+      "kv_cache": "default"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "18",
+        0
+      ],
+      "filename_prefix": "Q21/Edit/Q21"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "ref-corridor-closed-door.png"
+    }
+  },
+  "13": {
+    "class_type": "Q21References",
+    "inputs": {
+      "vae": [
+        "3",
+        0
+      ],
+      "image_1": [
+        "14",
+        0
+      ],
+      "main_side": 768,
+      "aux_side": 512
+    }
+  },
+  "18": {
+    "class_type": "Q21Preserve",
+    "inputs": {
+      "edited": [
+        "11",
+        0
+      ],
+      "source": [
+        "14",
+        0
+      ],
+      "mask": [
+        "14",
+        1
+      ],
+      "masked_only": false,
+      "feather": 12
+    }
+  }
+}

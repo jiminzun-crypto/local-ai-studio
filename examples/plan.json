@@ -1,0 +1,32 @@
+{
+  "ratio": "16:9",
+  "seconds": 5,
+  "steps": [
+    {
+      "id": "harbor",
+      "type": "image",
+      "seed": 14542,
+      "size": [
+        1024,
+        576
+      ],
+      "prompt": "黎明前的海港，固定远景，右侧防波堤末端有一座白色灯塔，左侧留出深蓝色海面和低垂的雾，灯塔熄灭，写实电影摄影，无字。"
+    },
+    {
+      "id": "beam",
+      "type": "video",
+      "seconds": 5,
+      "seed": 14543,
+      "mode": "first",
+      "assets": {
+        "first": "@harbor"
+      },
+      "shot": "A single locked wide shot begins exactly on the given image. The white lighthouse stays fixed on the right. At two seconds its lamp comes on and a narrow warm beam sweeps across the fog toward the left. The water ripples gently.",
+      "sound": "Quiet waves against stone. No speech.",
+      "music": "N/A"
+    }
+  ],
+  "deliver": [
+    "beam"
+  ]
+}

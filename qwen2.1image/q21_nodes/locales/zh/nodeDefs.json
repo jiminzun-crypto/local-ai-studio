@@ -1,0 +1,56 @@
+{
+  "Q21LocalModels": {
+    "display_name": "Qwen 2.1 · 本机模型",
+    "inputs": {
+      "acceleration": {"name": "反量化", "tooltip": "CUDA 使用本机加速。切换到 stock 可改回原始 GGUF 解码。"},
+      "denoiser": {"name": "去噪器"},
+      "encoder": {"name": "文本编码器"}
+    }
+  },
+  "Q21Canvas": {
+    "display_name": "Qwen 2.1 · 画幅",
+    "inputs": {
+      "preset": {"name": "画幅预设"},
+      "width": {"name": "自定义宽度"},
+      "height": {"name": "自定义高度"}
+    }
+  },
+  "Q21References": {
+    "display_name": "Qwen 2.1 · 参考图",
+    "inputs": {
+      "image_1": {"name": "图 1 · 主图"},
+      "image_2": {"name": "图 2 · 辅图"},
+      "image_3": {"name": "图 3 · 辅图"},
+      "image_4": {"name": "图 4 · 辅图"},
+      "main_side": {"name": "主图等效边长"},
+      "aux_side": {"name": "辅图等效边长上限"}
+    }
+  },
+  "Q21Prompt": {
+    "display_name": "Qwen 2.1 · 提示词",
+    "inputs": {
+      "refs": {"name": "参考图"},
+      "prompt": {"name": "提示词"},
+      "offload_encoder": {"name": "编码后释放显存"}
+    }
+  },
+  "Q21Preserve": {
+    "display_name": "Qwen 2.1 · 局部替换",
+    "inputs": {
+      "edited": {"name": "生成结果"},
+      "source": {"name": "原图"},
+      "mask": {"name": "蒙版"},
+      "masked_only": {"name": "仅替换蒙版内"},
+      "feather": {"name": "向内羽化像素"}
+    }
+  },
+  "Q21Turbo": {
+    "display_name": "Qwen 2.1 · Turbo 8 步",
+    "inputs": {
+      "model": {"name": "模型"},
+      "positive": {"name": "正向条件"},
+      "noise": {"name": "噪波"},
+      "kv_cache": {"name": "缓存精度"}
+    }
+  }
+}

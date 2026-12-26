@@ -1,0 +1,86 @@
+{
+  "1": {
+    "class_type": "Q21LocalModels",
+    "inputs": {
+      "acceleration": "CUDA",
+      "denoiser": "Qwen-Image-2.1-Turbo-AD-Q4_K.gguf",
+      "encoder": "Qwen-Image-2.1-Turbo-Uncensored-AD-Q4_K.gguf"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "Q21Prompt",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "prompt": "午后雨刚停，江南水乡一条安静的青石板小巷，前景一把撑开的朱红色油纸伞独自斜靠在左侧斑驳的白墙上，湿润石板上可见红色倒影。右侧青灰瓦檐滴水，小巷尽头是一座石拱桥，薄雾，柔和的逆光，纪实摄影，自然细节，35mm，画面中没有人、字或标志。",
+      "offload_encoder": true
+    }
+  },
+  "8": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "10": {
+    "class_type": "Q21Turbo",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "latent": [
+        "13",
+        0
+      ],
+      "noise": [
+        "8",
+        0
+      ],
+      "kv_cache": "default"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "Q21/Create/Q21"
+    }
+  },
+  "13": {
+    "class_type": "Q21Canvas",
+    "inputs": {
+      "preset": "方形 · 1024 × 1024",
+      "width": 1024,
+      "height": 1024
+    }
+  }
+}
