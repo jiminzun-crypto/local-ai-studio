@@ -4,9 +4,10 @@ import re
 from core import check, dep, sources, current, leaf
 
 TOKEN = re.compile(r"\[\[([\w-]+)\]\]")
-CONTACT = re.compile(r'击中|爪击|碰撞|撞上|抓住|交接|缠绕|拥抱|递给|触碰|挥拳|'
+CONTACT = re.compile(r'击中|爪击|碰撞|撞上|撞角|踢靶|击打|抓住|交接|缠绕|拥抱|递给|触碰|挥拳|'
                      r'\b(?:slaps?|collid\w*|slam\w*|grabs?|strik\w*|punch\w*|swipe\w*|'
-                     r'clash\w*|impacts?|collisions?|hands? over|embrace\w*)\b', re.I)
+                     r'kick\w*|clash\w*|impacts?|collisions?|hands? over|embrace\w*)\b', re.I)
+CHASE = re.compile(r'追逐|追赶|追猎|追上|追捕|\b(?:chas(?:e|es|ing)|pursu\w*|gallop\w*)\b', re.I)
 MOTION = re.compile(r'环绕|跟拍|跟随|快速推进|手持|甩镜|推近|急拉|拉远|'
                     r'\b(?:track(?:ing)?|orbit\w*|handheld|whip.pan|push(?:es)? in|pulls? back|crane)\b',re.I)
 COUNT = re.compile(r'九尾|九条|四旋翼|逐一|一一对应|精确数量|'
@@ -77,7 +78,7 @@ def validate(plan,ids):
     check(isinstance(direction,dict),'direction 需要按镜头名填写')
     for k,d in direction.items():
         check(k in ids and isinstance(d,dict),'导演记录缺少对应步骤 '+k)
-        check(not set(d)-{'scene','framing','move','in','out','link','priority','reason','watch','contact_frame'},'未知导演字段 '+k)
+        check(not set(d)-{'scene','framing','move','in','out','link','priority','reason','watch','contact_frame','contact_count'},'未知导演字段 '+k)
         for side in ['in','out']:
             obj=d.get(side,{})
             check(isinstance(obj,dict) and all(isinstance(v,str) and v.strip() for v in obj.values()),'入出状态请填写键与文字 '+k)
@@ -86,8 +87,12 @@ def validate(plan,ids):
         check(d.get('link','auto') in ('auto','continue','match','cut'),'未知切镜方式 '+k)
         check(type(d.get('priority',False)) is bool,'priority 需要布尔值')
         f=d.get('contact_frame')
-        if f is not None:
+        if 'contact_frame' in d:
             check(ids[k]['type']=='video' and type(f) is int and 0<=f<int(ids[k]['seconds']*24+.5),'接触帧越界 '+k)
+        if 'contact_count' in d:
+            n=d['contact_count']
+            check(ids[k]['type']=='video' and type(n) is int and 0<=n<=int(ids[k]['seconds']*24+.5)
+                  and (n or f is None),'接触次数无效或与计划帧冲突 '+k)
     if plan['deliver'] and ids[plan['deliver'][0]]['type']=='video':
         for a,b in zip(plan['deliver'],plan['deliver'][1:]):
             left,right=direction.get(a,{}),direction.get(b,{})
@@ -102,15 +107,32 @@ def state_diff(left,right):
     return {key:[a[key],b[key]] for key in sorted(a.keys() & b.keys()) if a[key]!=b[key]}
 
 
+def contact_report(direction, take):
+    """Only explicit observations of this take. No annotation means unknown, not zero."""
+    observed=next((r['contacts'] for r in reversed((take or {}).get('reviews',[])) if 'contacts' in r),None)
+    if observed is None:return None
+    result=dict(frames=observed,count=len(observed))
+    if 'contact_count' in direction:
+        result['expected']=direction['contact_count']
+        result['count_matches']=len(observed)==result['expected']
+    if observed and 'contact_frame' in direction:
+        result['first_delta']=observed[0]-direction['contact_frame']
+    return result
+
+
 def assess(s,d,depth):
     txt=' '.join(str(s.get(x,'')) for x in ('shot','prompt','note'))+' '+d.get('move','')
     reasons=[]
     def flag(weight,why,review):
         reasons.append((weight,why,review))
-    if 'contact_frame' in d or CONTACT.search(txt):
+    if 'contact_frame' in d or d.get('contact_count') or CONTACT.search(txt):
         flag(4,'近身接触或物体交互','先核对分离、接触、受力后姿势和声效时刻')
     if COUNT.search(txt):flag(2,'数量或重复结构','在无遮挡帧核对数量，遮挡重现后再数')
     if s['type']=='video':
+        if 'motion' in s.get('assets',{}):
+            flag(4,'动作视频参考','静音对照示范和成图，逐帧核对动作次数、支撑脚、节奏与回位')
+        if CHASE.search(txt):
+            flag(4,'追逐或疾跑','对比起止间距与前后顺序，检查腾空、蹬地、滑步和肢体粘连')
         if MOTION.search(txt):flag(2,'移动机位','检查出画、遮挡和左右方向')
         if LIGHT.search(txt):flag(2,'光源变化','核对先后顺序及光源位置')
         if s.get('guides') or 'mid' in s.get('assets',{}):flag(2,'中间引导','检查引导点两侧是否突变')
@@ -153,6 +175,12 @@ def describe(plan,ids,st,m):
         row=dict(id=k,start=cursor,end_exclusive=cursor+n,chain=depth,connection=how,
                  guide_frames=[cursor+x['frame'] for x in s.get('guides',[])])
         if 'contact_frame' in d:row['contact_frame']=cursor+d['contact_frame']
+        if st.get(k)=='done':
+            observed=contact_report(d,current(m,k))
+            if observed is not None:
+                row['observed_contacts']=dict(observed,timeline_frames=[cursor+f for f in observed['frames']])
+                if observed.get('count_matches') is False:
+                    warnings.append(dict(id=k,start=cursor,reason=f"计划接触 {observed['expected']} 次，实看 {observed['count']} 次，请核对动作"))
         if d:row['direction']=d
         timeline.append(row);cursor+=n;prev=k
 

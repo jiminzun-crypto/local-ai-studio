@@ -11,6 +11,10 @@ description: 在此 Windows 电脑任意项目中共同构思、制作、修改�
 
 多镜、角色跨图、风险动作或局部返工先读 [分镜预检与候选镜头](references/directing.md)。新作品按需要绑定图像和视频共享设定。正式提交前用 board 检查分镜和接续。复杂项目优先用 pilot 做难点的最小依赖步骤。要求其他镜头不变时先 impact，再用 alternate 和 choose 制作、比较及切换候选。单镜替换优先评估 alternate --pin-edges 保留前后镜头引用。多镜成片用 check 检查完整解码，用 seams 定位接缝、sheet 创建只读本地审片页，回到本会话给出原片、审片链接与已知问题。
 
+## 动作参考与对照
+
+用户给出动作视频时，在 [分镜预检与候选镜头](references/directing.md) 查 ref1 和 motion。优先用 Qwen 2.1 确认角色图，再用 H3 V2 接入获准的动作示范。交锋、碰撞、追逐写清动作次数、接触点和受力方向。试拍后按需用 compare 静音逐帧对照，确认实际接触起始帧后按版本记录。不得把预定帧、自动指标或助手检查当作用户验收。
+
 ## 按任务选择
 - 在制作前读 [制作与验收](references/production.md) 对应内容与 [操作入口](references/cli.md)。用本技能 scripts/studio.py --root 定位技术仓库。若技能通过 install_skill.py 安装，入口在用户主目录下 .codex/skills/local-ai-studio/。先读技术仓库的 AGENTS.md 和本机影像工作流.md。图片另读仓库内 qwen2.1image/Q21_使用说明.md，视频另读 H3Studio/v2/操作指南.md，已安装上游 h3-prompt-writing 时参照对应模式的写作指南，否则按操作指南填写镜头、现场声与音乐字段。沿用两端当前代码与已部署模板。启动器为本技能 scripts/studio.py，使用系统 Python 3.12 加 -B -X utf8，以绝对路径运行，保持工作目录在用户作品项目。
 - 图片独立走 Qwen 的 create/edit/reference，用户有原图时明确保留区域和参考顺序。给定图转视频直接使用指定文件。仅要图片到图片交付即止。纯剪辑、配音、转码按需用本机 FFmpeg，不强制推理。默认本机生成，不能暗换模型、服务或云端。

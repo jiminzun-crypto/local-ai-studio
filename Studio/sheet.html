@@ -86,6 +86,13 @@ function paint(){
  for(const n of new Set([...s.guide_frames,...(s.contact_frame==null?[]:[s.contact_frame])])){
   btn('markers',(n===s.contact_frame?'接触计划':'引导帧')+'　'+code(n)+'  ↗',()=>seek(n))
  }
+ const o=s.observed_contacts,goal=s.direction?.contact_count
+ if(goal!=null||o){
+  const summary=[goal==null?'':'计划 '+goal+' 次',o?'实看 '+o.count+' 次':'未记录实际次数']
+  if(o?.first_delta!=null)summary.push(o.first_delta===0?'首触与计划同帧':'首触'+(o.first_delta>0?'晚 ':'早 ')+Math.abs(o.first_delta)+' 帧')
+  el($('markers'),'small',summary.filter(Boolean).join(' · '),o?.count_matches===false?'warn':'')
+  for(const n of o?.timeline_frames||[])btn('markers','实看接触　'+code(n)+'  ↗',()=>seek(n))
+ }
 }
 $('back').onclick=()=>seek(frame()-1);$('next').onclick=()=>seek(frame()+1)
 $('rate').onchange=e=>v.playbackRate=Number(e.target.value)

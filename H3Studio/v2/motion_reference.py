@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 
 import studio
 from graph import require
+from motion_input import LIMIT, check_file, duration, video_stream
 
-LIMIT = 18 * 1024**2
 AREA = 512 * 384
 
 
@@ -45,10 +45,7 @@ def fit(v):
 
 def probe(path):
     meta = json.loads(studio.ff('ffprobe', '-show_streams', '-of', 'json', path))
-    video = [s for s in meta['streams'] if s['codec_type'] == 'video'
-             and not s.get('disposition', {}).get('attached_pic')]
-    require(len(video) == 1, '动作参考需要单路视频')
-    return video[0], len(meta['streams']) == 1
+    return video_stream(meta['streams'])
 
 
 def native(v, single, frames):
@@ -73,19 +70,11 @@ def prepare(source, base, goal, frames):
     path = (Path(base) / source).resolve()
     if not path.exists() and re.fullmatch(r'H3Studio/[0-9a-f]{64}\.mp4', source):
         path = studio.INPUT / source
-    require(path.is_file() and path.suffix.lower() in ('.mp4', '.mov', '.m4v')
-            and 0 < path.stat().st_size <= LIMIT, '动作参考应为 18 MiB 内的 MP4、MOV 或 M4V')
+    check_file(path)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     v, single = probe(path)
-    try:
-        secs = float(v.get('duration', 0))
-    except (ValueError, TypeError):
-        raise ValueError('无法读取动作参考时长，请先转成标准 MP4') from None
-    require(math.isfinite(secs) and 2 <= secs <= 15.1, '请将动作参考剪至 2 至 15 秒')
+    secs = duration(v, goal)
     available = round(secs * 24)
-    require(available >= goal - 1, '动作视频短于目标时长，请缩短镜头或提供完整参考')
-    width, height = v['width'], v['height']
-    require(0 < width * height <= 4096 * 4096 and max(width, height) <= 8192, '动作参考尺寸异常')
     with TemporaryDirectory(dir=studio.MEDIA) as tmp:
         clip = path
         if not native(v, single, frames) or path.suffix.lower() != '.mp4':

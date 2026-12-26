@@ -12,6 +12,7 @@ T=D/'workflows/Q21_Local'
 DEST=Path('D:/Mini Max H3/output/H3StudioV2/仅限内部研究_待审核')
 sys.path.insert(0,str(H))
 import gpu_queue as gpu
+import motion_input
 VERSION=1
 PLAN='01_创作方案/plan.json'
 LABEL='仅限内部研究_待审核'
@@ -101,9 +102,16 @@ def parse(p,raw=None):
             check(not set(s)-set('id type seed shot sound music seconds mode subject subject2 mid_frame guides assets gate note prompt'.split()),'视频参数无效 '+k)
             check(3<=s['seconds']<=15 and (s.get('shot') or s.get('prompt')),'视频需要 3–15 秒和镜头描述')
             check(not ('prompt' in s and 'shot' in s),'使用完整提示或分栏提示之一')
-            check(not set(s.get('assets',{}))-{'first','last','ref1','ref2','audio','mid'},'未知视频输入')
+            check(not set(s.get('assets',{}))-{'first','last','ref1','ref2','audio','mid','motion'},'未知视频输入')
             assets=s.get('assets',{})
             mode=video_mode(assets)
+            if 'motion' in assets:
+                check(mode=='ref' and s.get('mode','ref')=='ref' and assets.get('ref1'),
+                      k+' 动作视频需要 ref 模式及 ref1 主体图')
+                if 'prompt' in s:
+                    check(all(tag in s['prompt'] for tag in ('<Video 1>','<Picture 1>')),
+                          k+' 完整动作提示词需同时定义 <Picture 1> 和 <Video 1>')
+                if 'ref2' in assets:check(s.get('subject2') or s.get('prompt'),k+' 请说明第二张主体图')
             check(s.get('mode',mode)==mode and ('ref2' not in assets or 'ref1' in assets),'视频输入和模式不符')
             check(mode!='ref' or (not {'first','last'}.intersection(assets) and (s.get('subject') or s.get('prompt'))),'参考模式需单独使用，写明主体')
             check(not s.get('guides') or not ('mid' in assets or 'mid_frame' in s),'不能混用 mid 和 guides')
@@ -113,8 +121,15 @@ def parse(p,raw=None):
             check(isinstance(a,str) and a,'素材路径为空')
             if dep(a):
                 u=dep(a);check(u in ids,'依赖须列在前面 '+a)
+                if t=='video' and a==assets.get('motion'):
+                    check(ids[u]['type']=='video' and a=='@'+u+'.output' and sources(s).count(a)==1,
+                          k+' 动作参考请使用上游视频 @镜头名.output')
+                    check(int(ids[u]['seconds']*24+.5)>=int(s['seconds']*24+.5)-1,k+' 上游动作视频短于目标时长')
+                    continue
                 check(a in (['@'+u] if ids[u]['type']=='image' else ['@'+u+'.last','@'+u+'.first']),'请指定图片或视频帧 '+a)
             else:check((p/a).is_file(),'素材不存在 '+a)
+        if t=='video' and 'motion' in assets and not dep(assets['motion']):
+            motion_input.check_file(p/assets['motion'])
         ids[k]=s
     items=plan['deliver']
     if plan.get('post'):
@@ -141,7 +156,19 @@ def status(p,m):
         else:v=r['status']
         states[k]=v
     return plan,ids,states
-def summary(p,m):
+def motion_checks(p,m,ids,st,keys):
+    reports={}
+    for k in keys:
+        s=ids[k]
+        ref=s.get('assets',{}).get('motion')
+        if not ref:continue
+        if dep(ref) and st[dep(ref)]!='done':
+            reports[k]=dict(wait_for=dep(ref))
+        else:
+            reports[k]=motion_input.inspect(source(p,m,ref),int(s['seconds']*24+.5))
+    return reports
+
+def summary(p,m,preflight=False):
     from director import describe,active
     plan,ids,st=status(p,m)
     order=active(plan,ids)
@@ -165,7 +192,7 @@ def summary(p,m):
             routes[k]='Qwen 2.1 / '+mode
         else:
             mode=video_mode(s.get('assets',{}))
-            routes[k]='H3 / '+mode+(' + guides' if s.get('guides') else '')
+            routes[k]='H3 / '+mode+(' + motion' if 'motion' in s.get('assets',{}) else '')+(' + guides' if s.get('guides') else '')
     pending=[k for k in order if st[k]=='done' and current(m,k).get('review') not in (['accepted'] if m['mode']=='step' or ids[k].get('gate') else ['accepted','checked'])]
     unfinished=[k for k in order if st[k]!='done']
     if not ids:next_action='完善创作方案'
@@ -184,7 +211,11 @@ def summary(p,m):
     else:next_action='合成并检查交付'
     board=describe(plan,ids,st,m)
     risks={k:s.get('note','') for k,s in ids.items() if s.get('guides') or s.get('gate') or len(sources(s))>1}
-    return dict(project=str(p),brief=m['brief'],mode=m['mode'],steps=st,routes=routes,next_action=next_action,pending_review=pending,risks=risks,pilot=board['pilot'],continuity=board['warnings'],parked=board['inactive'],budget_retries=m['retry_limit'],estimated_attempt_seconds=costs,remaining_shots=len(todo)-imgs,review={k:current(m,k).get('review') for k in ids if current(m,k)},remaining_images=imgs,remaining_video_seconds=seconds,estimate_local_minutes=[round(a*.7/60,1),round(a*1.65/60,1)],estimate_scope='同档串行推理粗估，不含排队、重试、讨论及剪辑',latest_delivery=m['deliveries'][-1] if m['deliveries'] else None,notes=m['notes'][-3:])
+    extra={}
+    if preflight:
+        motions=motion_checks(p,m,ids,st,order)
+        if motions:extra['motion']=motions
+    return dict(project=str(p),brief=m['brief'],mode=m['mode'],steps=st,routes=routes,next_action=next_action,pending_review=pending,risks=risks,pilot=board['pilot'],continuity=board['warnings'],parked=board['inactive'],budget_retries=m['retry_limit'],estimated_attempt_seconds=costs,remaining_shots=len(todo)-imgs,review={k:current(m,k).get('review') for k in ids if current(m,k)},remaining_images=imgs,remaining_video_seconds=seconds,estimate_local_minutes=[round(a*.7/60,1),round(a*1.65/60,1)],estimate_scope='同档串行推理粗估，不含排队、重试、讨论及剪辑',latest_delivery=m['deliveries'][-1] if m['deliveries'] else None,notes=m['notes'][-3:],**extra)
 def runcli(folder,cmd,base,log,callback=None):
     last=None
     with (folder/log).open('a',encoding='utf8') as f:

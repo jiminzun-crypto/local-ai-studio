@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>静音动作对照</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#ebf1f6;--line:#324253;--dim:#acbbc9;--a:#8ce1ce;--b:#ffd199;background:#101820;color:var(--ink);font:15px/1.6 "Microsoft YaHei UI",sans-serif;margin:0}
+main{max-width:1280px;width:94%;margin:20px auto 34px}
+header,.row,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:16px}
+small,aside,footer{color:var(--dim);font-size:13px}header{border-bottom:1px solid var(--line);padding-bottom:12px}
+b,output,.key{font:600 16px Consolas,monospace;color:var(--accent,var(--a))}
+button,select,a{background:#1e2c39;color:var(--ink);border-radius:6px;border:1px solid #394b5c;padding:7px 12px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:var(--accent,var(--a))}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #fff}
+#play,.mark{background:var(--accent,var(--a));color:#101820;font-weight:600;border-color:transparent}
+#play{min-width:82px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid>*:nth-child(2){--accent:var(--b)}
+#names{padding:14px 0 9px}h2,.summary{overflow-wrap:anywhere}
+video{width:100%;display:block;max-height:51vh;object-fit:contain;background:#080f15;cursor:pointer;border-radius:5px}
+#bar{width:100%;margin:14px 0;accent-color:var(--a);cursor:pointer}
+#clock{margin-left:auto;font-size:18px;letter-spacing:.03em}
+article{border-top:2px solid var(--accent,var(--a));padding:12px 0;margin-top:20px}
+article .row{margin:10px 0;gap:6px}article button{padding:5px 10px;font-size:14px}
+.summary{font-size:15px;font-weight:600}.warn{color:var(--b)}
+.pins:empty{display:none}.pins button{color:var(--accent,var(--a));font-family:Consolas,monospace}
+aside{margin-top:6px}footer{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}
+#message{display:block;font-size:14px;white-space:pre-wrap;user-select:text;margin-top:8px}
+@media(max-width:720px){main{width:94%;margin-top:10px}.grid{gap:8px}h1{font-size:18px}.row{gap:4px}button,select,a,article button{padding:6px;font-size:13px}h2,.summary{font-size:14px}#clock{font-size:14px;margin-left:4px}article{margin-top:12px}}
+</style>
+<main>
+<header><div class="row"><h1 id="title"></h1><small>静音动作对照　·　仅限内部研究　·　低清待审核</small></div><a id="movieLink">打开并排视频 ↗</a></header>
+<div id="names" class="grid"></div>
+<video id="film" muted playsinline preload="auto" aria-label="左右同步，点击播放或暂停"></video>
+<input id="bar" aria-label="帧号" type="range" min="0" step="1" value="0">
+<div class="row">
+<button id="play">播放</button><button id="prev">← 前一帧</button><button id="next">后一帧 →</button>
+<select id="speed" aria-label="速度"><option value="1">原速</option><option value="0.5">半速</option><option value="0.25">四分之一速</option></select>
+<button id="loop" aria-pressed="true">循环已开</button><output id="clock"></output></div>
+<div id="cards" class="grid"></div>
+<aside>每次接触只标第一帧。再次点击同一帧可取消。看不清时保留“未标注”。左右键逐帧，空格播放或暂停。</aside>
+<footer><span>标记仅在当前页面暂存。复制给助手后可记录到相应版本。</span><button id="copy">复制两侧观察记录</button></footer>
+<output id="message" role="status"></output>
+</main>
+<script type="application/json" id="data">__COMPARE__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
+const v=$('film'),last=data.frames-1,fps=data.fps,slider=$('bar')
+const marks=data.shots.map(s=>s.observed?.frames?.slice()??null)
+function add(parent,tag,text='',cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el
+}
+function button(parent,text,fn,cls=''){const b=add(parent,'button',text,cls);b.onclick=fn;return b}
+const delta=n=>n===0?'首触同帧':'首触'+(n>0?'晚 ':'早 ')+Math.abs(n)+' 帧'
+function summary(i){
+ const s=data.shots[i],obs=marks[i],parts=[]
+ if(s.count!=null)parts.push('计划 '+s.count+' 次')
+ parts.push(obs===null?'未标注':'实看 '+obs.length+' 次')
+ if(s.target!=null&&obs?.length)parts.push(delta(obs[0]-s.target))
+ if(s.count!=null&&obs!==null&&obs.length!==s.count)parts.push('次数不符')
+ return parts.join('　·　')
+}
+let current=0
+function paint(frame){
+ current=Math.min(last,Math.max(0,frame));slider.value=current
+ $('clock').textContent='F '+String(current).padStart(3,'0')+' / '+last+'　'+(current/fps).toFixed(2)+' s'
+ document.querySelectorAll('.mark').forEach((b,i)=>b.textContent=(marks[i]?.includes(current)?'取消第 ':'标记第 ')+current+' 帧')
+}
+function seek(n){
+ v.pause();paint(n)
+ if(v.readyState>=1)v.currentTime=(current+.25)/fps
+}
+function update(i){
+ const card=$('cards').children[i],s=data.shots[i],obs=marks[i],box=card.querySelector('.summary'),pins=card.querySelector('.pins')
+ box.textContent=summary(i);box.classList.toggle('warn',s.count!=null&&obs!==null&&s.count!==obs.length)
+ pins.replaceChildren()
+ for(const n of obs||[])button(pins,'F '+n,()=>seek(n))
+ $('message').textContent='';paint(current)
+}
+$('title').textContent=data.title;document.title=data.title+' · 动作对照'
+slider.max=last;v.loop=true
+data.shots.forEach((s,i)=>{
+ const head=add($('names'),'div','', 'row');add(head,'b',i?'B':'A');add(head,'h2',s.id)
+ add(head,'small',s.version)
+ const c=add($('cards'),'article');add(c,'div','','summary')
+ if(s.watch)add(c,'small',s.watch)
+ const row=add(c,'div','','row')
+ button(row,'标记',()=>{
+   v.pause();const a=marks[i]??[]
+   marks[i]=a.includes(current)?a.filter(n=>n!==current):[...a,current].sort((x,y)=>x-y)
+   if(!marks[i].length)marks[i]=null
+   update(i)
+ },'mark')
+ button(row,'确认零次',()=>{v.pause();marks[i]=[];update(i)})
+ button(row,'重置',()=>{marks[i]=s.observed?.frames?.slice()??null;update(i)})
+ if(s.target!=null)button(row,'计划帧 '+s.target,()=>seek(s.target))
+ add(c,'div','','row pins');update(i)
+})
+function toggle(){if(v.paused)v.play().catch(()=>{$('message').textContent='播放失败，请确认视频仍在审片页旁。'});else v.pause()}
+$('play').onclick=v.onclick=toggle
+$('prev').onclick=()=>seek(current-1);$('next').onclick=()=>seek(current+1)
+slider.oninput=()=>seek(+slider.value);$('speed').onchange=e=>v.playbackRate=Number(e.target.value)
+$('loop').onclick=()=>{v.loop=!v.loop;$('loop').setAttribute('aria-pressed',String(v.loop));$('loop').textContent=v.loop?'循环已开':'循环已关'}
+const redraw=()=>{if(!v.seeking)paint(Math.floor(v.currentTime*fps+.001))}
+function tick(){if(!v.paused){redraw();requestAnimationFrame(tick)}}
+v.onplay=()=>{$('play').textContent='暂停';tick()};v.onpause=()=>{$('play').textContent='播放'}
+v.onloadedmetadata=()=>seek(current);v.onseeked=v.onended=redraw
+v.onerror=()=>{$('message').textContent='视频无法打开，请将网页与对应视频放在同一目录。'}
+v.src=data.movie;$('movieLink').href=data.movie
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(current+(e.key==='ArrowRight'?1:-1))}
+ else if(e.code==='Space'){e.preventDefault();toggle()}
+}
+$('copy').onclick=async()=>{
+ v.pause()
+ const text=data.shots.map((s,i)=>s.id+'（'+s.version+'） '+summary(i)+(marks[i]?.length?'，接触起始帧 '+marks[i].join(','):'')).join('\n')
+ try{await navigator.clipboard.writeText(text);$('message').textContent='已复制。尚未写入项目。'}
+ catch{$('message').textContent=text}
+}
+</script></html>

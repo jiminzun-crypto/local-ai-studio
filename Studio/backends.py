@@ -107,7 +107,12 @@ def vrun(p,m,r,s,folder,ratio):
     if r['status']=='preparing':
         d=video_spec(p,m,s,ratio);write(spec,d)
         write(folder/'queues.json',queues(8189,folder))
+        if 'motion' in d['assets']:
+            check(r['signature']==fingerprint(p,s,{'ratio':ratio}),'等候期间动作参考或镜头输入已变化，请重新预检')
         plan=runcli(folder,['direct.py','plan',spec],V,'plan.log')
+        if 'motion' in d['assets']:
+            check(plan.get('motion',{}).get('source_sha256')==sha(d['assets']['motion'])
+                  and r['signature']==fingerprint(p,s,{'ratio':ratio}),'动作参考与预检不一致，未提交')
         write(folder/'preflight.json',plan)
         r['status']='submitting';store(p,m)
         runcli(folder,['direct.py','run',spec],V,'direct.log',checkpoint)
@@ -125,6 +130,14 @@ def vrun(p,m,r,s,folder,ratio):
     if rec['stage'] in ['未提交','未通过']:
         r['status']='failed';raise ValueError(rec.get('error','H3 未完成'))
     check(rec['stage']=='待审核','H3 提交状态待查')
+    if 'motion' in s.get('assets',{}):
+        motion=rec.get('motion',{})
+        check(motion and motion==read(folder/'preflight.json').get('motion')
+              and motion['source_sha256']==sha(source(p,m,s['assets']['motion'])),
+              '实际动作视频与预检不一致，请检查原片和回执')
+        archive=child(dest,Path(motion['file']).name)
+        check(archive.is_file() and sha(archive)==archive.stem,'动作参考归档缺失或已变化')
+        r['motion']=dict(motion,archive=str(archive),sha256=archive.stem)
     a=rec.get('exact',rec['source'])
     check(sha(rec['output'])==a['sha256'] and len(a['decoded'])==2,'视频核验失败')
     r.update(output=rec['output'],first=str(dest/'first.png'),last=str(dest/'last.png'),preview=rec['review'],pid=rec.get('pid'),mode=rec['settings']['mode'],torch=rec['environment']['torch'],seconds=rec['goal']/24,service_seconds=rec.get('elapsed'),evidence=str(dest/'record.json'))
@@ -139,6 +152,8 @@ def execute(p,m,only=None,resume=False):
     order=active(plan,ids)
     scope=set(order) | (set(ancestors(ids,[only])) if only else set())
     todo=([only] if only else order)
+    if not resume:
+        motion_checks(p,m,ids,st,[k for k in todo if st[k] in ('new','blocked','stale')])
     for k in todo:
         refreshed,newids,st=status(p,m)
         check(plan==refreshed,'执行中方案有变动，已暂停，请复核后继续')
@@ -156,6 +171,8 @@ def execute(p,m,only=None,resume=False):
         if s['type']=='video':
             pending=[i for i in order if ids[i]['type']=='image' and st[i]=='done' and needs(m,ids[i])]
             if pending:return dict(inspect=pending,before=k)
+            if dep(s.get('assets',{}).get('motion','')) and st[k] in ('new','stale'):
+                motion_checks(p,m,ids,st,[k])
         r=current(m,k)
         if r and r['status'] in ['running','submitting','preparing']:
             check(resume and st[k]!='stale','未完成的任务，请恢复原配方后 resume')
